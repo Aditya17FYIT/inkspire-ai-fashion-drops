@@ -1,21 +1,32 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Heart, Share2, ArrowLeft, ShoppingBag, MessageCircle } from "lucide-react";
+import { Heart, Share2, ArrowLeft, ShoppingBag, MessageCircle, Pencil, Sparkles, Loader2 } from "lucide-react";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DesignCard from "@/components/DesignCard";
 import { designs } from "@/data/designs";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const sizes = ["S", "M", "L", "XL", "XXL"];
 
 const DesignDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const design = designs.find((d) => d.id === id);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(design?.likes ?? 0);
   const [selectedSize, setSelectedSize] = useState("M");
   const [animating, setAnimating] = useState(false);
+
+  // Editable prompt state
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [editedPrompt, setEditedPrompt] = useState(design?.prompt ?? "");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [currentPrompt, setCurrentPrompt] = useState(design?.prompt ?? "");
 
   if (!design) {
     return (
@@ -27,6 +38,7 @@ const DesignDetail = () => {
 
   const progress = Math.min((design.preorderCount / 20) * 100, 100);
   const related = designs.filter((d) => d.id !== design.id).slice(0, 3);
+  const displayImage = generatedImage || design.image;
 
   const handleLike = () => {
     setLiked(!liked);
@@ -39,6 +51,43 @@ const DesignDetail = () => {
     navigate(`/checkout?design=${design.id}&size=${selectedSize}`);
   };
 
+  const handleGenerateDesign = async () => {
+    if (!editedPrompt.trim()) {
+      toast({ title: "Prompt required", description: "Please enter a design prompt.", variant: "destructive" });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-design", {
+        body: { prompt: editedPrompt.trim() },
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        toast({ title: "Generation failed", description: data.error, variant: "destructive" });
+        return;
+      }
+
+      if (data?.imageUrl) {
+        setGeneratedImage(data.imageUrl);
+        setCurrentPrompt(editedPrompt);
+        setIsEditingPrompt(false);
+        toast({ title: "Design generated! ✨", description: "Your custom AI design is ready." });
+      }
+    } catch (err: any) {
+      console.error("Generate error:", err);
+      toast({
+        title: "Generation failed",
+        description: err?.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -49,8 +98,19 @@ const DesignDetail = () => {
 
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           {/* Image */}
-          <div className="rounded-xl overflow-hidden bg-card border border-border">
-            <img src={design.image} alt={design.title} className="w-full aspect-[3/4] object-cover" width={768} height={1024} />
+          <div className="rounded-xl overflow-hidden bg-card border border-border relative">
+            <img src={displayImage} alt={design.title} className="w-full aspect-[3/4] object-cover" width={768} height={1024} />
+            {isGenerating && (
+              <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <p className="text-sm font-semibold text-primary">Generating your design…</p>
+              </div>
+            )}
+            {generatedImage && (
+              <div className="absolute top-3 left-3 rounded-md bg-primary/90 px-2.5 py-1 text-xs font-bold text-primary-foreground">
+                AI Generated ✨
+              </div>
+            )}
           </div>
 
           {/* Info */}
@@ -67,10 +127,50 @@ const DesignDetail = () => {
               <h1 className="font-display text-3xl md:text-4xl font-bold">{design.title}</h1>
             </div>
 
-            {/* AI Prompt Badge */}
+            {/* AI Prompt — Editable */}
             <div className="rounded-lg bg-secondary border border-border p-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">AI Prompt</p>
-              <p className="text-sm font-mono text-foreground">{design.prompt}</p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Prompt</p>
+                {!isEditingPrompt ? (
+                  <button
+                    onClick={() => { setIsEditingPrompt(true); setEditedPrompt(currentPrompt); }}
+                    className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                  >
+                    <Pencil className="h-3 w-3" /> Edit & Regenerate
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setIsEditingPrompt(false)}
+                    className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+
+              {isEditingPrompt ? (
+                <div className="space-y-3">
+                  <Textarea
+                    value={editedPrompt}
+                    onChange={(e) => setEditedPrompt(e.target.value)}
+                    placeholder="Describe your dream design..."
+                    className="bg-background/50 border-border font-mono text-sm min-h-[80px] resize-none"
+                  />
+                  <button
+                    onClick={handleGenerateDesign}
+                    disabled={isGenerating || !editedPrompt.trim()}
+                    className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {isGenerating ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" /> Generating…</>
+                    ) : (
+                      <><Sparkles className="h-4 w-4" /> Generate Design</>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-sm font-mono text-foreground">{currentPrompt}</p>
+              )}
             </div>
 
             {/* Actions */}
