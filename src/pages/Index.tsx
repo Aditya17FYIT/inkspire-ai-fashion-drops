@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Zap, Recycle, Users, Star, MapPin, ShoppingBag, Vote, Paintbrush } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, Recycle, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DesignCard from "@/components/DesignCard";
-import { designs, testimonials, recentOrders, platformStats } from "@/data/designs";
+import { designs } from "@/data/designs";
 import design1 from "@/assets/design1.jpg";
 import design2 from "@/assets/design2.jpg";
 import design5 from "@/assets/design5.jpg";
@@ -18,7 +18,7 @@ const steps = [
 ];
 
 const Index = () => {
-  const featured = designs.slice(0, 6);
+  const featured = designs.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,25 +50,11 @@ const Index = () => {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/customize"
+                  to="/gallery"
                   className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-bold text-foreground hover:bg-secondary transition-colors"
                 >
-                  <Paintbrush className="h-4 w-4" />
-                  Customize Yours
+                  Pre-Order Now
                 </Link>
-              </div>
-              {/* Live social proof ticker */}
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex -space-x-2">
-                  {["🧑‍🎨", "👩‍💻", "🎧", "✨", "🔥"].map((e, i) => (
-                    <span key={i} className="h-8 w-8 rounded-full bg-secondary border-2 border-background flex items-center justify-center text-sm">
-                      {e}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">{platformStats.happyCustomers}+</strong> happy customers across <strong className="text-foreground">{platformStats.citiesServed}</strong> cities
-                </p>
               </div>
             </div>
 
@@ -91,27 +77,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Platform Stats Banner */}
-      <section className="border-y border-border bg-card/50 py-8">
-        <div className="container">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {[
-              { value: `${platformStats.totalDesigns}+`, label: "AI Designs Created" },
-              { value: `${platformStats.totalPreorders.toLocaleString()}+`, label: "Pre-Orders Placed" },
-              { value: `${(platformStats.totalCommunityMembers / 1000).toFixed(1)}K`, label: "Community Members" },
-              { value: `${platformStats.designsInProduction}`, label: "Currently In Production" },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <p className="font-display text-3xl md:text-4xl font-bold text-primary">{stat.value}</p>
-                <p className="text-xs md:text-sm text-muted-foreground mt-1">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* How It Works */}
-      <section className="py-20 border-b border-border">
+      <section className="py-20 border-t border-border">
         <div className="container">
           <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-4">How It Works</h2>
           <p className="text-center text-muted-foreground mb-12 max-w-lg mx-auto">
@@ -132,72 +99,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured Drops */}
-      <section className="py-20 border-b border-border">
-        <div className="container">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Featured Drops</h2>
-            <Link to="/gallery" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
-              View All <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {featured.map((d) => (
-              <DesignCard key={d.id} design={d} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Live Order Ticker */}
-      <section className="py-12 border-b border-border bg-card/30">
-        <div className="container">
-          <h3 className="font-display text-lg font-bold mb-4 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-            Live Orders
-          </h3>
-          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
-            {recentOrders.map((order) => (
-              <div key={order.id} className="flex-shrink-0 rounded-lg border border-border bg-card px-4 py-3 min-w-[220px]">
-                <p className="text-sm font-semibold">{order.customerName} <span className="text-muted-foreground font-normal">ordered</span> {order.designTitle}</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <MapPin className="h-3 w-3" /> {order.city} · Size {order.size} · {order.timeAgo}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-20 border-b border-border">
-        <div className="container">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-4">What Our Community Says</h2>
-          <p className="text-center text-muted-foreground mb-12">Real reviews from real InkSpire fans.</p>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.slice(0, 3).map((t) => (
-              <div key={t.id} className="rounded-xl border border-border bg-card p-6 space-y-3">
-                <div className="flex items-center gap-3">
-                  <span className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-lg">{t.avatar}</span>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">on "{t.designTitle}"</p>
-                  </div>
-                </div>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-primary text-primary" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground">{t.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Why InkSpire */}
-      <section className="py-20 border-b border-border bg-card/50">
+      <section className="py-20 border-t border-border bg-card/50">
         <div className="container text-center">
           <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Why InkSpire?</h2>
           <div className="grid md:grid-cols-3 gap-8 mt-12 max-w-4xl mx-auto">
@@ -216,26 +119,19 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA: Poll & Customize */}
-      <section className="py-20">
+      {/* Featured Drops */}
+      <section className="py-20 border-t border-border">
         <div className="container">
-          <div className="grid md:grid-cols-2 gap-6">
-            <Link to="/poll" className="group rounded-xl border border-border bg-card p-8 card-hover block">
-              <Vote className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors">Vote in the Poll</h3>
-              <p className="text-muted-foreground text-sm mb-4">Help decide what attire type we produce next. The community chooses, we make it happen.</p>
-              <span className="text-sm font-semibold text-primary flex items-center gap-1">
-                Cast your vote <ArrowRight className="h-4 w-4" />
-              </span>
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="font-display text-3xl md:text-4xl font-bold">Featured Drops</h2>
+            <Link to="/gallery" className="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
+              View All <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/customize" className="group rounded-xl border border-border bg-card p-8 card-hover block">
-              <Paintbrush className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors">Personalize Your Own</h3>
-              <p className="text-muted-foreground text-sm mb-4">Print your name, a favorite quote, or custom artwork on premium apparel. Starting at ₹499.</p>
-              <span className="text-sm font-semibold text-primary flex items-center gap-1">
-                Start customizing <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featured.map((d) => (
+              <DesignCard key={d.id} design={d} />
+            ))}
           </div>
         </div>
       </section>

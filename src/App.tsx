@@ -8,8 +8,6 @@ import Gallery from "./pages/Gallery.tsx";
 import DesignDetail from "./pages/DesignDetail.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import Admin from "./pages/Admin.tsx";
-import Poll from "./pages/Poll.tsx";
-import Customize from "./pages/Customize.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -26,8 +24,6 @@ const App = () => (
           <Route path="/design/:id" element={<DesignDetail />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="/poll" element={<Poll />} />
-          <Route path="/customize" element={<Customize />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
