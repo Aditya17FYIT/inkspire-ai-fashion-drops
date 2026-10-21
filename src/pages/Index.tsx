@@ -3,7 +3,7 @@ import { ArrowRight, Sparkles, Zap, Recycle, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import DesignCard from "@/components/DesignCard";
-import { designs } from "@/data/designs";
+import { useDesigns } from "@/hooks/use-pilot";
 import design1 from "@/assets/design1.jpg";
 import design2 from "@/assets/design2.jpg";
 import design5 from "@/assets/design5.jpg";
@@ -18,7 +18,8 @@ const steps = [
 ];
 
 const Index = () => {
-  const featured = designs.slice(0, 3);
+  const { data = [] } = useDesigns();
+  const featured = data.filter(d => ["live", "in_production"].includes(d.status)).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-background">

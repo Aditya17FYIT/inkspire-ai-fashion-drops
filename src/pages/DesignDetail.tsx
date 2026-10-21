@@ -1,156 +1,22 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Heart, Share2, ArrowLeft, ShoppingBag, MessageCircle } from "lucide-react";
-import { useState } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import DesignCard from "@/components/DesignCard";
-import { designs } from "@/data/designs";
-
-const sizes = ["S", "M", "L", "XL", "XXL"];
-
-const DesignDetail = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const design = designs.find((d) => d.id === id);
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(design?.likes ?? 0);
-  const [selectedSize, setSelectedSize] = useState("M");
-  const [animating, setAnimating] = useState(false);
-
-  if (!design) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Design not found.</p>
-      </div>
-    );
-  }
-
-  const progress = Math.min((design.preorderCount / 20) * 100, 100);
-  const related = designs.filter((d) => d.id !== design.id).slice(0, 3);
-
-  const handleLike = () => {
-    setLiked(!liked);
-    setLikeCount((c) => (liked ? c - 1 : c + 1));
-    setAnimating(true);
-    setTimeout(() => setAnimating(false), 400);
-  };
-
-  const handlePreOrder = () => {
-    navigate(`/checkout?design=${design.id}&size=${selectedSize}`);
-  };
-
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="container pt-24 pb-20">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
-
-        <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-          {/* Image */}
-          <div className="rounded-xl overflow-hidden bg-card border border-border">
-            <img src={design.image} alt={design.title} className="w-full aspect-[3/4] object-cover" width={768} height={1024} />
-          </div>
-
-          {/* Info */}
-          <div className="space-y-6">
-            <div>
-              <div className="flex gap-2 flex-wrap mb-3">
-                {design.tags.map((tag) => (
-                  <span key={tag} className="rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">#{tag}</span>
-                ))}
-                {design.status === "in_production" && (
-                  <span className="rounded-md bg-primary/20 px-2.5 py-1 text-xs font-bold text-primary">IN PRODUCTION</span>
-                )}
-              </div>
-              <h1 className="font-display text-3xl md:text-4xl font-bold">{design.title}</h1>
-            </div>
-
-            {/* AI Prompt Badge */}
-            <div className="rounded-lg bg-secondary border border-border p-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">AI Prompt</p>
-              <p className="text-sm font-mono text-foreground">{design.prompt}</p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center gap-4">
-              <button onClick={handleLike} className="flex items-center gap-2 rounded-lg bg-secondary px-4 py-2.5 text-sm font-semibold hover:bg-secondary/80 transition-colors">
-                <Heart className={`h-4 w-4 ${liked ? "fill-accent text-accent" : ""} ${animating ? "animate-pulse-like" : ""}`} />
-                {likeCount}
-              </button>
-              <button className="flex items-center gap-2 rounded-lg bg-secondary px-4 py-2.5 text-sm font-semibold hover:bg-secondary/80 transition-colors">
-                <Share2 className="h-4 w-4" /> Share
-              </button>
-              <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MessageCircle className="h-4 w-4" /> {design.comments} comments
-              </span>
-            </div>
-
-            {/* Pre-order progress */}
-            <div className="rounded-lg bg-card border border-border p-4 space-y-3">
-              <div className="flex justify-between text-sm">
-                <span className="font-semibold">{design.preorderCount} pre-orders</span>
-                <span className="text-muted-foreground">Production at 20</span>
-              </div>
-              <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-500"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              {progress >= 100 && (
-                <p className="text-xs font-semibold text-primary">🎉 Production threshold reached!</p>
-              )}
-            </div>
-
-            {/* Size selector */}
-            <div>
-              <p className="text-sm font-semibold mb-3">Select Size</p>
-              <div className="flex gap-2">
-                {sizes.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSelectedSize(s)}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold border transition-colors ${
-                      selectedSize === s
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/20"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* CTA */}
-            <button
-              onClick={handlePreOrder}
-              disabled={design.status === "sold_out"}
-              className="w-full rounded-lg bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all glow-neon disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              {design.status === "sold_out" ? "Sold Out" : "Pre-Order — ₹99 Token Advance"}
-            </button>
-          </div>
-        </div>
-
-        {/* Related */}
-        {related.length > 0 && (
-          <div className="mt-20">
-            <h2 className="font-display text-2xl font-bold mb-6">You Might Also Like</h2>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {related.map((d) => (
-                <DesignCard key={d.id} design={d} />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-      <Footer />
-    </div>
-  );
-};
-
-export default DesignDetail;
+import {useParams,Link,useNavigate} from 'react-router-dom';
+import {useState} from 'react';
+import {Heart,Bookmark,Vote,Share2,Flag,ShoppingBag,ArrowLeft} from 'lucide-react';
+import {toast} from 'sonner';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import {Button} from '@/components/ui/button';
+import {Textarea} from '@/components/ui/textarea';
+import {useDesigns,useEngagement} from '@/hooks/use-pilot';
+import {useAuth} from '@/components/AuthProvider';
+import {supabase} from '@/integrations/supabase/client';
+const DesignDetail=()=>{
+ const {id}=useParams();const navigate=useNavigate();const {user}=useAuth();const {data=[],isLoading,error}=useDesigns();const d=data.find(d=>d.id===id);const {events,mutation}=useEngagement();const [size,setSize]=useState('M'),[report,setReport]=useState(false),[reason,setReason]=useState(''),[reportBusy,setReportBusy]=useState(false);
+ function signIn(){navigate(`/login?next=${encodeURIComponent('/design/'+id)}`);}
+ async function engage(kind:'vote'|'like'|'save'){if(!user){signIn();return;}if(!d)return;try{await mutation.mutateAsync({id:d.id,kind});toast.success(kind==='vote'?'Vote recorded':kind==='like'?'Liked':'Saved to your wishlist');}catch(e){toast.error(e instanceof Error?e.message:'Could not save');}}
+ async function sendReport(e:React.FormEvent){e.preventDefault();if(!user){signIn();return;}if(!d)return;setReportBusy(true);const {error}=await supabase.from('design_reports').insert({user_id:user.id,design_id:d.id,reason});setReportBusy(false);if(error)toast.error(error.code==='23505'?'You have already reported this design.':error.message);else{toast.success('Report sent for review');setReport(false);}}
+ async function share(){const url=window.location.href;try{if(navigator.share)await navigator.share({title:d?.title,url});else{await navigator.clipboard.writeText(url);toast.success('Link copied');}}catch{toast.error('Sharing was cancelled or unavailable');}}
+ if(isLoading)return <><Navbar/><main className="container pt-28" role="status">Loading design…</main></>;
+ if(error||!d)return <><Navbar/><main className="container pt-28">{error?.message||'Design not found.'}<Link className="block mt-4 text-primary" to="/gallery">Back to gallery</Link></main></>;
+ const days=Math.max(0,Math.ceil((new Date(d.endsAt).getTime()-Date.now())/86400000));const closed=d.status!=='live'||days===0;const orderable=['live','in_production'].includes(d.status)&&!(d.track==='mass'&&d.status==='live'&&days===0);
+ return <div className="min-h-screen bg-background"><Navbar/><main className="container pt-24 pb-20"><Button variant="ghost" asChild className="mb-6"><Link to="/gallery"><ArrowLeft/>Gallery</Link></Button><div className="grid md:grid-cols-2 gap-8 lg:gap-12"><div>{d.image?<img src={d.image} alt={`${d.title} T-shirt mockup`} className="w-full aspect-[3/4] object-cover rounded-lg"/>:<div className="aspect-[3/4] bg-secondary flex items-center justify-center">Artwork unavailable</div>}</div><div className="space-y-6"><div><p className="text-primary text-sm font-semibold uppercase mb-2">{d.track==='mass'?'Community drop':'Personal edition'}</p><h1 className="text-4xl font-bold">{d.title}</h1><p className="text-muted-foreground mt-3">By {d.credit}</p><p className="text-xl font-bold mt-3">₹{d.price}{d.track==='mass'&&<span className="text-sm font-normal text-muted-foreground"> token advance</span>}</p></div><div className="border-y border-border py-4"><p className="text-xs uppercase text-muted-foreground mb-2">AI prompt</p><p className="font-mono text-sm">{d.prompt}</p></div><div className="flex flex-wrap gap-2">{([{kind:'vote',icon:Vote,label:`${d.votes} votes`},{kind:'like',icon:Heart,label:`${d.likes} likes`},{kind:'save',icon:Bookmark,label:'Save'}] as const).map(a=>{const done=events.some(e=>e.design_id===d.id&&e.kind===a.kind);return <Button key={a.kind} variant={done?'default':'secondary'} disabled={done||mutation.isPending||(a.kind==='vote'&&(closed||d.track!=='mass'))} onClick={()=>engage(a.kind)} aria-label={done?`${a.kind} recorded`:a.kind}><a.icon/>{done&&a.kind==='save'?'Saved':a.label}</Button>;})}<Button variant="outline" size="icon" aria-label="Share design" onClick={share}><Share2/></Button><Button variant="ghost" size="icon" aria-label="Report design" onClick={()=>user?setReport(!report):signIn()}><Flag/></Button></div>{report&&<form onSubmit={sendReport} className="space-y-3"><label className="block">Reason for report<Textarea required minLength={10} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)}/></label><Button disabled={reportBusy} type="submit">Send report</Button></form>}{d.track==='mass'&&<section className="space-y-3 border-y border-border py-5"><div className="flex flex-wrap justify-between gap-2 text-sm"><strong>{d.preorderCount} of {d.threshold} paid pre-orders</strong><span className="text-muted-foreground">{d.status==='threshold_missed'?'Threshold missed':d.status==='in_production'?'In production':days?`${days} days left`:'Voting closed'}</span></div><progress aria-label="Paid pre-order progress" value={d.preorderCount} max={d.threshold} className="w-full h-2 accent-primary"/><p className="text-xs text-muted-foreground">Payment-pending reservations do not count toward production.</p>{d.status==='threshold_missed'&&<p className="text-sm text-accent">This drop is closed. Check My orders for cancellation and refund-review updates.</p>}</section>}<div><p className="text-sm mb-3 font-semibold">Select size</p><div className="flex flex-wrap gap-2">{d.sizes.map(s=><Button key={s} variant={s===size?'default':'outline'} aria-pressed={s===size} onClick={()=>setSize(s)}>{s}</Button>)}</div></div><Button className="w-full" size="lg" disabled={!orderable} onClick={()=>navigate(`/checkout?design=${d.id}&size=${size}`)}><ShoppingBag/>{orderable?'Reserve design':'Drop unavailable'}</Button><details className="border-t border-border pt-4"><summary className="cursor-pointer font-semibold">Size guide, fabric & care</summary><p className="text-sm text-muted-foreground mt-3">Final garment measurements, fabric composition and wash-care instructions are awaiting supplier confirmation. Do not rely on unverified measurements before payment.</p></details></div></div></main><Footer/></div>;
+};export default DesignDetail;
