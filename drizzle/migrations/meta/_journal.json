@@ -8,6 +8,13 @@
       "when": 1792498022523,
       "tag": "0000_inkspire_pilot_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792565979477,
+      "tag": "0001_inkspire_artwork_access",
+      "breakpoints": true
     }
   ]
 }
