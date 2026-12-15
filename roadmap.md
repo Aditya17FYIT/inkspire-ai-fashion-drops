@@ -1,15 +1,16 @@
 # InkSpire roadmap
 
-- [ ] Agree pilot scope and required account profile fields.
-- [ ] Audit current features against the pilot requirements.
-- [ ] Implement accounts, protected admin access and minimal customer data.
-- [ ] Implement vote events, voting windows, configurable thresholds and demand scoring.
-- [ ] Implement artwork resolution checks, submissions and basic moderation.
-- [ ] Implement persisted orders, confirmation and customer tracking.
-- [ ] Connect approved payment, fulfilment and notification services when prerequisites are available.
-- [ ] Add policies and threshold-miss handling without inventing legal or refund commitments.
-- [ ] Verify authenticated pilot flows and document remaining external blockers.
+- [x] Decide pilot scope and basic display-name/optional-avatar account fields.
+- [x] Audit the existing demo flows and backend readiness.
+- [ ] Add persistent catalogue, authentication, customer profiles, and protected admin access.
+- [ ] Make each design's AI prompt editable and save prompt changes; regenerate artwork from the saved prompt.
+- [ ] Add one-person voting, fixed voting windows, admin-set production thresholds and demand scoring.
+- [ ] Add print-resolution checks, creator submissions, reports and a human moderation queue.
+- [ ] Save unpaid order reservations and provide customer order status/tracking views.
+- [ ] Connect verified payments, fulfilment and notifications only when integrations are available.
+- [ ] Add policy pages and threshold-miss communications without inventing legal or refund commitments.
+- [ ] Verify signed-in pilot flows and clearly identify payment/operations blockers.
 
 ## Deferred
-- Broader discovery/editor improvements, referrals, and remaining Add features follow the pilot.
-- Advanced growth, analytics, and Year 2/3 features are later phases.
+- Referrals and broader discovery improvements after core pilot reliability.
+- Advanced analytics and later growth phases.

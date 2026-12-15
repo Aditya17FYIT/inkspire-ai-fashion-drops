@@ -1,0 +1,14 @@
+import { useState } from 'react';
+import Navbar from '@/components/Navbar';
+import { useAuth } from '@/components/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { artworkIsPrintable } from '@/lib/pilot-rules';
+import { toast } from 'sonner';
+export default function SubmitDesign() {
+  const {user}=useAuth();const [title,setTitle]=useState(''),[prompt,setPrompt]=useState(''),[file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false);
+  async function submit(e:React.FormEvent){e.preventDefault();if(!user||!file)return;setBusy(true);try{const bitmap=await createImageBitmap(file);const {width,height}=bitmap;bitmap.close();if(!artworkIsPrintable(width,height))throw new Error('Artwork must be at least 2,400 × 3,000 pixels to print.');const path=`${user.id}/${crypto.randomUUID()}.${file.name.split('.').pop()||'png'}`;const upload=await supabase.storage.from('design-artwork').upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;const {error}=await supabase.from('designs').insert({title:title.trim(),prompt:prompt.trim(),image_path:path,creator_id:user.id,designer_credit:'Community creator',category:'trending',track:'mass',status:'pending_review',artwork_width:width,artwork_height:height,tags:[]});if(error)throw error;toast.success('Submission sent for review.');setTitle('');setPrompt('');setFile(null);}catch(e){toast.error(e instanceof Error?e.message:'Submission could not be saved.');}finally{setBusy(false);}}
+  return <><Navbar/><main className="container pt-24 pb-20 max-w-xl"><h1 className="text-3xl font-bold mb-2">Submit a design</h1><p className="text-muted-foreground mb-8">Community drops are reviewed before they appear for votes.</p><form onSubmit={submit} className="space-y-5"><label className="block">Design name<Input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label><label className="block">AI prompt or artwork description<Textarea required maxLength={2000} value={prompt} onChange={e=>setPrompt(e.target.value)}/></label><label className="block">Print-ready artwork<input required type="file" accept="image/png,image/jpeg,image/webp" className="block mt-2 text-sm" onChange={e=>setFile(e.target.files?.[0]||null)}/><span className="block mt-1 text-xs text-muted-foreground">PNG, JPG or WebP; under 10 MB; minimum 2,400 × 3,000 px.</span></label><Button disabled={busy||!file}>{busy?'Submitting…':'Submit for review'}</Button></form></main></>;
+}
